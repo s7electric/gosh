@@ -16,12 +16,12 @@ func TestParse(t *testing.T) {
 	for _, test := range tests {
 		output, err := parse(test.input)
 		if err != nil {
-			t.Errorf("parse(%s) = %v", test.input, output)
+			t.Errorf("parse(\"%s\") threw the following: %s", test.input, err.Error())
 			return
 		}
 		for i := range output {
 			if output[i] != test.output[i] {
-				t.Errorf("parse(%s)[%d] = %s; want %s", test.input, i, output[i], test.output[i])
+				t.Errorf("parse(\"%s\")[%d] = \"%s\"; wanted \"%s\"", test.input, i, output[i], test.output[i])
 				return
 			}
 		}
