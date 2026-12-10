@@ -12,6 +12,7 @@ func TestParse(t *testing.T) {
 		{"ls", []string{"ls"}},
 		{"ls -l", []string{"ls", "-l"}},
 		{"ls -l | grep foo", []string{"ls", "-l", "|", "grep", "foo"}},
+		{"ls $(echo \"-la\")", []string{"ls", "$(echo \"-la\")"}},
 	}
 	for _, test := range tests {
 		output, err := parse(test.input)

@@ -2,43 +2,68 @@ package main
 
 import (
 	"errors"
+	"log"
 	"strings"
 )
 
+const EVAL_CHR = '$'
+
+/*
+Tokenize the string into logical segments without evaluating;
+
+	"echo $(echo e)"	=>		["echo", "$(echo e)"]
+	"echo e" 			=>		["echo", "e"]
+	"ls -la"			=>		["ls", "-la"]
+*/
 func parse(input string) ([]string, error) {
-	var output []string = make([]string, 0, 32)
+	var output []string = make([]string, 0, 16)
 	for i := 0; i < len(input); {
-		for input[i] == ' ' {
+		// consume all whitespace
+		if input[i] == ' ' {
 			i++
-			if i >= len(input) {
-				return output, nil
-			}
+			continue
 		}
-		assert(input[i] != ' ', "input[i] == ' '")
-		if input[i] == '$' {
-			if c_bracket := find_matching_c_bracket(input[i+2:]); c_bracket == -1 || input[i+1] != '(' {
-				return nil, errors.New("syntax error - incorrect usage of '$()'")
-			} else {
-				output = append(output, input[i:c_bracket+1])
-				i = c_bracket + 1
+		if input[i] == EVAL_CHR {
+			if i+2 >= len(input) {
+				return nil, errors.New("Invalid usage of $(): no ()")
 			}
+			if input[i+1] != '(' {
+				return nil, errors.New("Invalid usage of $(): no (")
+			}
+			c_bracket := find_matching_c_bracket(input[i:])
+			if c_bracket == -1 {
+				return nil, errors.New("Invalid usage of $(): no )")
+			}
+			output = append(output, input[i:i+c_bracket+1])
+			i += c_bracket + 1
+			continue
 		} else {
-			next := strings.IndexByte(input[i:], ' ')
-			if next != -1 {
-				output = append(output, input[i:next])
-				i = next
-			} else {
+			next_space := strings.IndexByte(input[i:], ' ')
+			if next_space == -1 {
+				// we've reached the end
 				output = append(output, input[i:])
 				break
+			} else {
+				output = append(output, input[i:i+next_space])
 			}
+			i += next_space + 1
+			continue
 		}
+
 	}
+	log.Println("#### PARSED: ", input, " => ", output)
 	return output, nil
 }
 
+// Given a parenthesized string, find the close bracket related to the first open bracket.
 func find_matching_c_bracket(str string) int {
+	i := strings.IndexByte(str, '(')
+	if i == -1 {
+		return -1
+	}
+	i++
 	var balance int = 1
-	for i := 0; i < len(str); i++ {
+	for ; i < len(str); i++ {
 		switch str[i] {
 		case '(':
 			balance++
