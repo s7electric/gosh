@@ -41,10 +41,10 @@ func parse(input string) ([]string, error) {
 			next_space := strings.IndexByte(input[i:], ' ')
 			if next_space == -1 {
 				// we've reached the end
-				output = append(output, input[i:])
+				output = append(output, strings.Trim(input[i:], "\n "))
 				break
 			} else {
-				output = append(output, input[i:i+next_space])
+				output = append(output, strings.Trim(input[i:i+next_space], "\n "))
 			}
 			i += next_space + 1
 			continue

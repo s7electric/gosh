@@ -7,8 +7,8 @@ func TestEval(t *testing.T) {
 		input  string
 		output string
 	}{
-		{"echo e", "e"},
-		{"echo $(echo \"e\")", "e"},
+		{"echo e", "e\n"},
+		{"echo $(echo \"e\")", "e\n"},
 	}
 	for _, test := range tests {
 		output, err := eval(test.input)
