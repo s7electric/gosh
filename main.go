@@ -2,12 +2,15 @@ package main
 
 import (
 	"bufio"
+	"flag"
 	"fmt"
 	"log"
 	"os"
 	"os/user"
 	"strconv"
 )
+
+var DEBUG bool
 
 func assert(expr bool, str string) {
 	if !expr {
@@ -16,9 +19,14 @@ func assert(expr bool, str string) {
 }
 
 func main() {
+	debug_ptr := flag.Bool("v", false, "enable verbose output")
+	flag.Parse()
+	DEBUG = *debug_ptr
 	var stop bool
 	for !stop {
-		log.Println("#### TOP OF LOOP")
+		if DEBUG {
+			log.Println("#### TOP OF LOOP")
+		}
 		working_dir, err := os.Getwd()
 		if err != nil {
 			log.Fatal("getcwd: ", err.Error())
@@ -39,7 +47,9 @@ func main() {
 			log.Fatal("scanner: ", err.Error())
 		}
 		input = sc.Text()
-		log.Println("#### SCANNED: ", input)
+		if DEBUG {
+			log.Println("#### SCANNED: ", input)
+		}
 		result, err := eval(input)
 		if err != nil {
 			log.Fatal(err.Error())

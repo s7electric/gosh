@@ -51,7 +51,9 @@ func parse(input string) ([]string, error) {
 		}
 
 	}
-	log.Println("#### PARSED: ", input, " => ", output)
+	if DEBUG {
+		log.Println("#### PARSED: ", input, " => ", output)
+	}
 	return output, nil
 }
 
