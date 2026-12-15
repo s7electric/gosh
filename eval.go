@@ -12,9 +12,12 @@ func eval(input string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if len(tokens) == 0 {
+		return "", nil
+	}
 	// pass over for sub-evaluations
 	for i := 0; i < len(tokens); i++ {
-		if tokens[i][0] == '$' {
+		if tokens[i][0] == EVAL_CHR {
 			eval_result, err := eval(tokens[i][2:(len(tokens[i]) - 1)])
 			if err != nil {
 				return "", err

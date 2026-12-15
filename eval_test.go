@@ -7,6 +7,7 @@ func TestEval(t *testing.T) {
 		input  string
 		output string
 	}{
+		{"", ""},
 		{"echo e", "e\n"},
 		{"echo $(echo \"e\")", "e\n"},
 	}

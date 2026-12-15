@@ -1,7 +1,7 @@
 package main
 
 import (
-	"errors"
+	"fmt"
 	"log"
 	"strings"
 )
@@ -25,14 +25,14 @@ func parse(input string) ([]string, error) {
 		}
 		if input[i] == EVAL_CHR {
 			if i+2 >= len(input) {
-				return nil, errors.New("Invalid usage of $(): no ()")
+				return nil, fmt.Errorf("Invalid usage of %c(): no ()", EVAL_CHR)
 			}
 			if input[i+1] != '(' {
-				return nil, errors.New("Invalid usage of $(): no (")
+				return nil, fmt.Errorf("Invalid usage of %c(): no (", EVAL_CHR)
 			}
 			c_bracket := find_matching_c_bracket(input[i:])
 			if c_bracket == -1 {
-				return nil, errors.New("Invalid usage of $(): no )")
+				return nil, fmt.Errorf("Invalid usage of %c(): no )", EVAL_CHR)
 			}
 			output = append(output, input[i:i+c_bracket+1])
 			i += c_bracket + 1
@@ -55,6 +55,72 @@ func parse(input string) ([]string, error) {
 		log.Println("#### PARSED: ", input, " => ", output)
 	}
 	return output, nil
+}
+
+func parse_recursive(input string) ([]string, error) {
+	// consume all whitespace
+	for len(input) > 0 {
+		if input[0] == ' ' {
+			input = input[1:]
+		} else {
+			break
+		}
+	}
+	if len(input) == 0 {
+		return nil, nil
+	}
+	var tok string
+	var tok_end int
+	if input[0] == EVAL_CHR {
+		if len(input) <= 2 {
+			return nil, fmt.Errorf("Invalid usage of %c(): no ()", EVAL_CHR)
+		}
+		if input[1] != '(' {
+			return nil, fmt.Errorf("Invalid usage of %c(): no (", EVAL_CHR)
+		}
+		if c_bracket := find_matching_c_bracket(input); c_bracket == -1 {
+			return nil, fmt.Errorf("Invalid usage of %c(): no )", EVAL_CHR)
+		} else {
+			tok_end = c_bracket
+			tok = input[0 : tok_end+1]
+		}
+	} else {
+		next_space := strings.IndexByte(input, ' ')
+		if next_space == -1 {
+			// we've consumed the entire input
+			tok = strings.Trim(input, "\n ")
+		} else {
+			tok = strings.Trim(input[0:next_space+1], "\n ")
+		}
+		tok_end = next_space
+	}
+
+	var output []string
+	var err_return error
+	// base case: one token left
+	if tok_end == -1 {
+		output = []string{tok}
+		err_return = nil
+	} else {
+		// recursive case:
+		remaining_toks, err := parse_recursive(input[tok_end+1:])
+		if err != nil {
+			output = nil
+			err_return = err
+		}
+		if remaining_toks == nil {
+			output = []string{tok}
+			err_return = nil
+		} else {
+			output = append([]string{tok}, remaining_toks...)
+			err_return = nil
+		}
+	}
+
+	if DEBUG {
+		log.Println("#### RECURSIVE PARSED: ", input, " => ", output)
+	}
+	return output, err_return
 }
 
 // Given a parenthesized string, find the close bracket related to the first open bracket.
