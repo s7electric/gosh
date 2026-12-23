@@ -1,11 +1,14 @@
 package main
 
-import "os/exec"
+import (
+	"os"
+	"os/exec"
+)
 
-// Operators
+// Operator enum
 const (
-	RAB = iota
-	LAB
+	IN = iota
+	OUT
 	PIPE
 )
 
@@ -19,77 +22,51 @@ FOUT(COMMAND, FILE)
 FIN(COMMAND, FILE)
 */
 
-// type ast interface {
-// 	left() *ast
-// 	right() *ast
-// }
-
 type Command interface {
 	val() []byte
 }
-
-type File struct {
+type File interface {
+	fd() int
+}
+type StdinAvailable interface {
 	Command
-	name string
+}
+type StdoutAvailable interface {
+	Command
+}
+type StdinoutAvailable interface {
+	StdinAvailable
+	StdoutAvailable
 }
 
 type _command exec.Cmd
-
-func (c _command) val() []byte {
-	// exec()
-	return nil
-}
-
-type StdinAvailable interface {
-}
-type StdoutAvailable interface {
-}
+type _file os.File
 type OutOpt struct {
-	Command
 	StdinAvailable
 
 	cmd     Command
 	outFile File
 }
 type InOpt struct {
-	Command
 	StdoutAvailable
 
 	cmd    Command
 	inFile File
 }
+type PipeOptInAvailable struct {
+	StdinAvailable
 
-type PipeOpt struct {
-	Command
-
-	left  StdoutAvailable
+	left  StdinoutAvailable
 	right StdinAvailable
 }
+type PipeOptOutAvailable struct {
+	StdoutAvailable
 
-// type PipeOpt struct {
-// 	expr
-// 	left  Command
-// 	right Command
-// }
+	left  StdoutAvailable
+	right StdinoutAvailable
+}
 
-// type OutOpt struct {
-// 	expr
-// 	cmd     Command
-// 	outFile File
-// }
-
-// type InOpt struct {
-// 	expr
-// 	cmd    Command
-// 	inFile File
-// }
-
-// func (c Command) val() []byte {
-// 	// exec()
-// 	return nil
-// }
-
-// func (p PipeOpt) val() []byte {
-// 	//?
-// 	return nil
-// }
+func (c _command) val() []byte {
+	// not exec() yet
+	return nil
+}
